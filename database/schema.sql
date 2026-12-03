@@ -21,6 +21,13 @@ CREATE TABLE lancamentos (
     FOREIGN KEY (empresa_id) REFERENCES empresas(id)
 );
 
+CREATE TABLE usuarios (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    senha_hash VARCHAR(255) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE
+);
+
 CREATE TABLE videos (
     id INT AUTO_INCREMENT PRIMARY KEY,
     titulo VARCHAR(200) NOT NULL,
@@ -32,11 +39,4 @@ CREATE TABLE videos (
     usuario_id INT,
     FOREIGN KEY (lancamento_id) REFERENCES lancamentos(id),
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
-);
-
-CREATE TABLE usuarios (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(100) NOT NULL,
-    senha_hash VARCHAR(255) NOT NULL,
-    email VARCHAR(100) NOT NULL UNIQUE
 );

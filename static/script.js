@@ -53,12 +53,19 @@ async function buscarVideos() {
     totalVideos = dados.total;
 
     // Remove os resultados da busca anterior
-    lista.innerHTML = "";
+    lista.replaceChildren();
 
     // Exibe uma mensagem caso nenhum vídeo seja encontrado
     if (videos.length === 0) {
-        lista.innerHTML =
-            "<li><button disabled>Nenhum vídeo encontrado.</button></li>";
+        const item = document.createElement("li");
+        const botao = document.createElement("button");
+
+        botao.type = "button";
+        botao.disabled = true;
+        botao.textContent = "Nenhum vídeo encontrado.";
+
+        item.appendChild(botao);
+        lista.appendChild(item);
         return;
     }
 
@@ -101,36 +108,40 @@ function adicionarPaginacao() {
 
     // Calcula o total de páginas com base na quantidade de resultados
     const ultimaPagina = Math.ceil(totalVideos / videosPorPagina);
-    const item = document.createElement("li");
 
+    const item = document.createElement("li");
     item.className = "paginacao";
 
-    // Cria os botões e informa a página atual
-    // O botão correspondente fica desabilitado quando não pode ser utilizado
-    item.innerHTML = `
-        <button type="button" id="anterior"
-            ${paginaAtual === 1 ? "disabled" : ""}>
-            Anterior
-        </button>
+    // Cria o botão de página anterior
+    const botaoAnterior = document.createElement("button");
+    botaoAnterior.type = "button";
+    botaoAnterior.textContent = "Anterior";
+    botaoAnterior.disabled = paginaAtual === 1;
 
-        <span>Página ${paginaAtual} de ${ultimaPagina}</span>
+    // Exibe a página atual e o total de páginas
+    const informacao = document.createElement("span");
+    informacao.textContent = `Página ${paginaAtual} de ${ultimaPagina}`;
 
-        <button type="button" id="proxima"
-            ${paginaAtual === ultimaPagina ? "disabled" : ""}>
-            Próxima
-        </button>
-    `;
+    // Cria o botão de próxima página
+    const botaoProxima = document.createElement("button");
+    botaoProxima.type = "button";
+    botaoProxima.textContent = "Próxima";
+    botaoProxima.disabled = paginaAtual === ultimaPagina;
+
+    item.appendChild(botaoAnterior);
+    item.appendChild(informacao);
+    item.appendChild(botaoProxima);
 
     lista.appendChild(item);
 
     // Diminui o número da página e realiza uma nova busca
-    document.getElementById("anterior").onclick = function() {
+    botaoAnterior.onclick = function() {
         paginaAtual--;
         buscarVideos();
     };
 
     // Aumenta o número da página e realiza uma nova busca
-    document.getElementById("proxima").onclick = function() {
+    botaoProxima.onclick = function() {
         paginaAtual++;
         buscarVideos();
     };
@@ -181,11 +192,18 @@ async function buscarEmpresas() {
     const empresas = await resposta.json();
 
     // Limpa os resultados anteriores
-    lista.innerHTML = "";
+    lista.replaceChildren();
 
     if (empresas.length === 0) {
-        lista.innerHTML =
-            "<li><button disabled>Nenhuma empresa encontrada.</button></li>";
+        const item = document.createElement("li");
+        const botao = document.createElement("button");
+
+        botao.type = "button";
+        botao.disabled = true;
+        botao.textContent = "Nenhuma empresa encontrada.";
+
+        item.appendChild(botao);
+        lista.appendChild(item);
         return;
     }
 
@@ -193,16 +211,22 @@ async function buscarEmpresas() {
     empresas.forEach(function(empresa) {
 
         const item = document.createElement("li");
+        const botao = document.createElement("button");
+        const nome = document.createElement("strong");
+        const descricao = document.createElement("small");
 
-        item.innerHTML = `
-            <button type="button">
-                <strong>${empresa.nome}</strong>
-                <small>${empresa.descricao}</small>
-            </button>
-        `;
+        botao.type = "button";
+
+        // Insere os dados como texto, sem interpretar HTML
+        nome.textContent = empresa.nome;
+        descricao.textContent = empresa.descricao;
+
+        botao.appendChild(nome);
+        botao.appendChild(descricao);
+        item.appendChild(botao);
 
         // Ao clicar, busca os detalhes da empresa
-        item.querySelector("button").onclick = function() {
+        botao.onclick = function() {
             mostrarEmpresa(empresa.id);
         };
 
@@ -220,8 +244,15 @@ async function mostrarEmpresa(id) {
 
     // Verifica se a API encontrou a empresa
     if (!resposta.ok) {
-        lista.innerHTML =
-            "<li><button disabled>Empresa não encontrada.</button></li>";
+        const item = document.createElement("li");
+        const botao = document.createElement("button");
+
+        botao.type = "button";
+        botao.disabled = true;
+        botao.textContent = "Empresa não encontrada.";
+
+        item.appendChild(botao);
+        lista.replaceChildren(item);
         return;
     }
 
@@ -237,22 +268,29 @@ async function mostrarEmpresa(id) {
     document.getElementById("info-video").textContent =
         `${empresa.lancamentos.length} lançamento(s)`;
 
-    lista.innerHTML = "";
+    lista.replaceChildren();
 
     // Exibe os lançamentos associados à empresa
     empresa.lancamentos.forEach(function(lancamento) {
 
         const item = document.createElement("li");
+        const botao = document.createElement("button");
+        const nome = document.createElement("strong");
+        const info = document.createElement("small");
 
-        item.innerHTML = `
-            <button type="button">
-                <strong>${lancamento.nome}</strong>
-                <small>${lancamento.status} · ${lancamento.foguete}</small>
-            </button>
-        `;
+        botao.type = "button";
+
+        // Insere os dados como texto, sem interpretar HTML
+        nome.textContent = lancamento.nome;
+        info.textContent =
+            `${lancamento.status} · ${lancamento.foguete}`;
+
+        botao.appendChild(nome);
+        botao.appendChild(info);
+        item.appendChild(botao);
 
         // Permite selecionar um lançamento para visualizar seus detalhes
-        item.querySelector("button").onclick = function() {
+        botao.onclick = function() {
             mostrarLancamento(lancamento);
         };
 
@@ -527,18 +565,20 @@ async function carregarLancamentos() {
     // Busca todos os lançamentos disponíveis na API
     const resposta = await enviarJson("/lancamentos", "GET");
 
-    listaLancamentos.innerHTML = "";
+    listaLancamentos.replaceChildren();
 
     // Verifica se a requisição falhou ou retornou dados inválidos
     if (!resposta.ok || !Array.isArray(resposta.dados)) {
-        listaLancamentos.innerHTML =
-            "<li>Não foi possível carregar os lançamentos.</li>";
+        const item = document.createElement("li");
+        item.textContent = "Não foi possível carregar os lançamentos.";
+        listaLancamentos.appendChild(item);
         return;
     }
 
     if (resposta.dados.length === 0) {
-        listaLancamentos.innerHTML =
-            "<li>Nenhum lançamento cadastrado.</li>";
+        const item = document.createElement("li");
+        item.textContent = "Nenhum lançamento cadastrado.";
+        listaLancamentos.appendChild(item);
         return;
     }
 

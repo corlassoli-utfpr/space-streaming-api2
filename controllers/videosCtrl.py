@@ -20,19 +20,26 @@ def criar():
     duracao = dados.get("duracao")
     lancamento_id = dados.get("lancamento_id")
 
-    campos_texto = [titulo, youtube_id, url, thumbnail, duracao]
+    campos_texto = [titulo, youtube_id, url, duracao]
 
-    if not all(isinstance(campo, str) for campo in campos_texto): # Verifica se todos os campos são do tipo string
+    # Verifica se os campos obrigatórios são textos
+    if not all(isinstance(campo, str) for campo in campos_texto):
         return jsonify({"erro": "Os campos devem ser textos"}), 400
+
+    # A thumbnail é opcional, mas precisa ser texto quando informada
+    if thumbnail is not None and not isinstance(thumbnail, str):
+        return jsonify({"erro": "A thumbnail deve ser um texto"}), 400
 
     titulo = titulo.strip()
     youtube_id = youtube_id.strip()
     url = url.strip()
-    thumbnail = thumbnail.strip()
     duracao = duracao.strip()
 
-    if not all([titulo, youtube_id, url, thumbnail, duracao]):
-        return jsonify({"erro": "Preencha todos os campos"}), 400
+    # Remove espaços da thumbnail, caso tenha sido informada
+    thumbnail = thumbnail.strip() if thumbnail else None
+
+    if not all([titulo, youtube_id, url, duracao]):
+        return jsonify({"erro": "Preencha todos os campos obrigatórios"}), 400
 
     if len(titulo) < 3 or len(titulo) > 200:
         return jsonify({"erro": "O título deve ter entre 3 e 200 caracteres"}), 400
@@ -43,8 +50,8 @@ def criar():
     if len(url) < 10 or len(url) > 255:
         return jsonify({"erro": "A URL deve ter entre 10 e 255 caracteres"}), 400
 
-    if len(thumbnail) < 10 or len(thumbnail) > 255:
-        return jsonify({"erro": "A thumbnail deve ter entre 10 e 255 caracteres"}), 400
+    if thumbnail is not None and len(thumbnail) > 255:
+        return jsonify({"erro": "A thumbnail deve ter no máximo 255 caracteres"}), 400
 
     if len(duracao) < 3 or len(duracao) > 20:
         return jsonify({"erro": "A duração deve ter entre 3 e 20 caracteres"}), 400
