@@ -5,7 +5,7 @@ import os
 
 def get_connection():
 
-    if "db" not in g:
+    if "db" not in g: # Verifica se a conexão com o banco de dados já foi estabelecida e armazenada no objeto g do Flask
 
         g.db = mysql.connector.connect(
             host=os.getenv("DB_HOST", "localhost"),
@@ -15,12 +15,12 @@ def get_connection():
             database=os.getenv("DB_NAME", "space_streaming")
         )
 
-    return g.db
+    return g.db # Retorna a conexão com o banco de dados, que é armazenada no objeto g do Flask para reutilização em requisições subsequentes
 
 
 def close_connection(exception=None):
 
-    conexao = g.pop("db", None)
+    conexao = g.pop("db", None) # Remove a conexão do objeto g, se existir
 
     if conexao is not None:
         conexao.close()

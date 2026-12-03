@@ -1,31 +1,38 @@
 services:
 
+  # Serviço responsável pelo banco de dados MySQL
   db:
     image: mysql:8.4
     restart: unless-stopped
 
+    # Configurações iniciais do banco
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
       MYSQL_DATABASE: ${DB_NAME}
 
+    # Armazenamento persistente e scripts de inicialização
     volumes:
       - mysql_data:/var/lib/mysql
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
 
+    # Verifica se o MySQL está pronto para receber conexões
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p\"$$MYSQL_ROOT_PASSWORD\""]
       interval: 10s
       timeout: 5s
       retries: 10
 
+  # Serviço responsável pela aplicação Flask
   app:
     build: .
     restart: unless-stopped
 
+    # Disponibiliza a aplicação na porta 3000
     ports:
       - "3000:3000"
 
+    # Configurações de conexão com o banco e do Flask
     environment:
       DB_HOST: db
       DB_PORT: 3306
@@ -34,9 +41,11 @@ services:
       DB_NAME: ${DB_NAME}
       SECRET_KEY: ${SECRET_KEY}
 
+    # Aguarda o banco estar saudável antes de iniciar a aplicação
     depends_on:
       db:
         condition: service_healthy
 
+# Volume persistente utilizado pelo MySQL
 volumes:
   mysql_data:
