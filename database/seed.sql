@@ -132,19 +132,31 @@ VALUES
     5
 );
 
+-- Usuários fictícios para associação dos vídeos
+
+INSERT INTO usuarios (nome, senha_hash, email)
+VALUES
+('SpaceX', 'CONTA_SEM_LOGIN', 'spacex@exemplo.invalid'),
+('NASA', 'CONTA_SEM_LOGIN', 'nasa@exemplo.invalid'),
+('Rocket Lab', 'CONTA_SEM_LOGIN', 'rocketlab@exemplo.invalid'),
+('Blue Origin', 'CONTA_SEM_LOGIN', 'blueorigin@exemplo.invalid'),
+('Firefly Aerospace', 'CONTA_SEM_LOGIN', 'firefly@exemplo.invalid');
+
 -- Vídeos
 
 INSERT INTO videos
-(titulo, youtube_id, url, thumbnail, duracao, lancamento_id)
+(titulo, youtube_id, url, thumbnail, duracao, lancamento_id, usuario_id)
 
 VALUES
 
+-- SpaceX
 (
     'Falcon Heavy | Demo (Test Flight)',
     'wbSwFU6tY1c',
     'https://www.youtube.com/watch?v=wbSwFU6tY1c',
     'https://img.youtube.com/vi/wbSwFU6tY1c/hqdefault.jpg',
     '34:18',
+    1,
     1
 ),
 
@@ -154,16 +166,19 @@ VALUES
     'https://www.youtube.com/watch?v=hI9HQfCAw64',
     'https://img.youtube.com/vi/hI9HQfCAw64/hqdefault.jpg',
     '3:27',
-    2
+    2,
+    1
 ),
 
+-- NASA
 (
     'SLS Block 1 | Artemis I',
     'zctTKdQcmVA',
     'https://www.youtube.com/watch?v=zctTKdQcmVA',
     'https://img.youtube.com/vi/zctTKdQcmVA/hqdefault.jpg',
     '4:22',
-    3
+    3,
+    2
 ),
 
 (
@@ -172,16 +187,19 @@ VALUES
     'https://www.youtube.com/watch?v=keCc0_8QfL8',
     'https://img.youtube.com/vi/keCc0_8QfL8/hqdefault.jpg',
     '1:59',
-    4
+    4,
+    2
 ),
 
+-- Rocket Lab
 (
     'Electron | It''s Business Time',
     'QfBCuK6wEYA',
     'https://www.youtube.com/watch?v=QfBCuK6wEYA',
     'https://img.youtube.com/vi/QfBCuK6wEYA/hqdefault.jpg',
     '4:47',
-    5
+    5,
+    3
 ),
 
 (
@@ -190,16 +208,19 @@ VALUES
     'https://www.youtube.com/watch?v=NK3rUwGMW8g',
     'https://img.youtube.com/vi/NK3rUwGMW8g/hqdefault.jpg',
     '3:14',
-    6
+    6,
+    3
 ),
 
+-- Blue Origin
 (
     'New Shepard | NS-10',
     'rJ0nFKyVong',
     'https://www.youtube.com/watch?v=rJ0nFKyVong',
     'https://img.youtube.com/vi/rJ0nFKyVong/hqdefault.jpg',
     '1:28',
-    7
+    7,
+    4
 ),
 
 (
@@ -208,16 +229,19 @@ VALUES
     'https://www.youtube.com/watch?v=zz6tRqQFU-Q',
     'https://img.youtube.com/vi/zz6tRqQFU-Q/hqdefault.jpg',
     '10:40',
-    8
+    8,
+    4
 ),
 
+-- Firefly Aerospace
 (
     'Firefly Alpha | FLTA003 (VICTUS NOX)',
     'P30-FXePPKU',
     'https://www.youtube.com/watch?v=P30-FXePPKU',
     'https://img.youtube.com/vi/P30-FXePPKU/hqdefault.jpg',
     '2:45',
-    9
+    9,
+    5
 ),
 
 (
@@ -226,5 +250,6 @@ VALUES
     'https://www.youtube.com/watch?v=nyVbmoRXcvc',
     'https://img.youtube.com/vi/nyVbmoRXcvc/hqdefault.jpg',
     '34:40',
-    10
+    10,
+    5
 );
