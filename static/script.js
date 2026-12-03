@@ -66,20 +66,24 @@ async function buscarVideos() {
     videos.forEach(function(video) {
 
         const item = document.createElement("li");
+        const botao = document.createElement("button");
+        botao.type = "button";
 
-        // Exibe o título, a duração e a empresa do vídeo
-        item.innerHTML = `
-            <button type="button">
-                <strong>${video.titulo}</strong>
-                <small>${video.duracao} · ${video.empresa}</small>
-            </button>
-        `;
+        const tituloEl = document.createElement("strong");
+        tituloEl.textContent = video.titulo;
+
+        const infoEl = document.createElement("small");
+        infoEl.textContent = `${video.duracao} · ${video.empresa}`;
+
+        botao.appendChild(tituloEl);
+        botao.appendChild(infoEl);
 
         // Ao clicar, abre o vídeo selecionado no player
-        item.querySelector("button").onclick = function() {
+        botao.onclick = function() {
             mostrarVideo(video);
         };
 
+        item.appendChild(botao);
         lista.appendChild(item);
     });
 

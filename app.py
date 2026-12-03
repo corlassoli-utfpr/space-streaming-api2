@@ -37,8 +37,9 @@ def buscar_videos():
     return videosCtrl.buscar(busca, pagina)
 
 
-# Rota para adicionar um novo vídeo, protegida por autenticação
+# Rota para adicionar um novo vídeo, protegida por autenticação e limite de requisições
 @app.route('/videos', methods=['POST'])
+@auth.rate_limit(limite=10, janela=60)
 @auth.login_required
 def criar_video():
     return videosCtrl.criar()
@@ -60,6 +61,7 @@ def pagina_empresa(id):
 
 # Rota para cadastrar um novo usuário
 @app.route('/usuarios', methods=['POST'])
+@auth.rate_limit(limite=10, janela=60)
 def cadastrar_usuario():
     return usuariosCtrl.cadastrar()
 
@@ -71,6 +73,7 @@ def listar_lancamentos():
 
 # Rota para login
 @app.route('/auth/login', methods=['POST'])
+@auth.rate_limit(limite=10, janela=60)
 def login():
     return usuariosCtrl.login()
 
@@ -109,6 +112,13 @@ def erro_500(e):
     return jsonify({
         "erro": "Erro interno do servidor"
     }), 500
+
+
+@app.after_request # Adiciona cabeçalhos de segurança nas respostas HTTP
+def adicionar_cabecalhos_seguranca(response):
+    response.headers["X-Content-Type-Options"] = "nosniff" # Evita que o navegador tente adivinhar o tipo de conteúdo, respeitando o tipo declarado pelo servidor
+    response.headers["Content-Security-Policy"] = "default-src 'self'; frame-src https://www.youtube.com https://www.youtube-nocookie.com" # Permite apenas recursos do mesmo domínio e vídeos do YouTube
+    return response
 
 
 @app.teardown_appcontext # Fecha a conexão com o banco ao final do contexto da requisição

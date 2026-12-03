@@ -29,7 +29,9 @@ CREATE TABLE videos (
     thumbnail VARCHAR(255),
     duracao VARCHAR(20) NOT NULL,
     lancamento_id INT NOT NULL,
-    FOREIGN KEY (lancamento_id) REFERENCES lancamentos(id)
+    usuario_id INT,
+    FOREIGN KEY (lancamento_id) REFERENCES lancamentos(id),
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
 );
 
 CREATE TABLE usuarios (

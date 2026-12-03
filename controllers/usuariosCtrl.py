@@ -22,6 +22,15 @@ def cadastrar():
     if not nome or not email or not senha:
         return jsonify({"erro": "Preencha todos os campos"}), 400
 
+    if len(nome) < 3:
+        return jsonify({"erro": "O nome deve ter no mínimo 3 caracteres"}), 400
+
+    if len(email) < 5 or "@" not in email:
+        return jsonify({"erro": "Informe um e-mail válido"}), 400
+
+    if len(senha) < 6:
+        return jsonify({"erro": "A senha deve ter no mínimo 6 caracteres"}), 400
+
     if len(nome) > 100 or len(email) > 100:
         return jsonify({"erro": "Nome ou e-mail muito longo"}), 400
 

@@ -49,15 +49,15 @@ def buscar(busca, pagina):
         cursor.close()
 
 
-def criar(titulo, youtube_id, url, thumbnail, duracao, lancamento_id):
+def criar(titulo, youtube_id, url, thumbnail, duracao, lancamento_id, usuario_id):
     conexao = get_connection()
     cursor = conexao.cursor()
 
     try:
         cursor.execute("""
-            INSERT INTO videos (titulo, youtube_id, url, thumbnail, duracao, lancamento_id)
-            VALUES (%s, %s, %s, %s, %s, %s)
-        """, (titulo, youtube_id, url, thumbnail, duracao, lancamento_id))
+            INSERT INTO videos (titulo, youtube_id, url, thumbnail, duracao, lancamento_id, usuario_id)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+        """, (titulo, youtube_id, url, thumbnail, duracao, lancamento_id, usuario_id))
 
         conexao.commit()
 
