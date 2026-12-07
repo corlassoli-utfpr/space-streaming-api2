@@ -1,43 +1,55 @@
+import bleach
 from flask import jsonify, request, session
+from pydantic import BaseModel, Field, ValidationError, field_validator
 from werkzeug.security import generate_password_hash, check_password_hash
 from models import usuarios
 import auth
 
+
+class UsuarioCadastroSchema(BaseModel):
+    # Define os tipos e limites dos dados esperados no cadastro.
+    nome: str = Field(min_length=3, max_length=100)
+    email: str = Field(min_length=5, max_length=100)
+    senha: str = Field(min_length=6)
+
+    @field_validator("nome")
+    @classmethod
+    def sanitizar_nome(cls, value: str) -> str:
+        # Remove espaços nas extremidades e elimina tags HTML do nome.
+        return bleach.clean(value.strip())
+
+    @field_validator("email")
+    @classmethod
+    def validar_email(cls, value: str) -> str:
+        # Normaliza o e-mail e verifica o formato mínimo exigido.
+        email = value.strip()
+        if "@" not in email:
+            raise ValueError("Informe um e-mail válido")
+        return email
+
 def cadastrar():
+    # Recupera o corpo JSON sem permitir que o Flask lance exceção por JSON inválido.
     dados = request.get_json(silent=True)
 
     if not isinstance(dados, dict): # Verifica se os dados são um dicionário
         return jsonify({"erro": "Dados inválidos ou não informados"}), 400
 
-    nome = dados.get("nome")
-    email = dados.get("email")
-    senha = dados.get("senha")
+    try:
+        # Valida e sanitiza os dados antes de enviá-los ao banco.
+        usuario_validado = UsuarioCadastroSchema(**dados)
+    except ValidationError as erro:
+        return jsonify({"erro": erro.errors()[0]["msg"]}), 400
 
-    if not all(isinstance(campo, str) for campo in [nome, email, senha]): # Verifica se todos os campos são strings
-        return jsonify({"erro": "Os campos devem ser textos"}), 400
+    # Extrai os valores já validados do modelo Pydantic.
+    nome = usuario_validado.nome
+    email = usuario_validado.email
+    senha = usuario_validado.senha
 
-    nome = nome.strip()
-    email = email.strip()
-
-    if not nome or not email or not senha:
-        return jsonify({"erro": "Preencha todos os campos"}), 400
-
-    if len(nome) < 3:
-        return jsonify({"erro": "O nome deve ter no mínimo 3 caracteres"}), 400
-
-    if len(email) < 5 or "@" not in email:
-        return jsonify({"erro": "Informe um e-mail válido"}), 400
-
-    if len(senha) < 6:
-        return jsonify({"erro": "A senha deve ter no mínimo 6 caracteres"}), 400
-
-    if len(nome) > 100 or len(email) > 100:
-        return jsonify({"erro": "Nome ou e-mail muito longo"}), 400
-
+    # Impede o cadastro de mais de uma conta com o mesmo e-mail.
     if usuarios.buscar_por_email(email):
         return jsonify({"erro": "E-mail já cadastrado"}), 409
 
-    senha_hash = generate_password_hash(senha) # Gera o hash da senha
+    senha_hash = generate_password_hash(senha) # Gera o hash da senha antes de persistir
 
     try:
         usuario_id = usuarios.criar(nome, email, senha_hash) # Cria o usuário no banco de dados e recebe seu ID
@@ -51,14 +63,17 @@ def cadastrar():
         return jsonify({"erro": "Erro ao cadastrar usuário"}), 500
 
 def login():
+    # Aceita apenas requisições cujo corpo seja um objeto JSON válido.
     dados = request.get_json(silent=True) # Impede que o Flask lance uma exceção se o JSON de dados for inválido
 
     if not isinstance(dados, dict):
         return jsonify({"erro": "Dados inválidos ou não informados"}), 400
 
+    # Obtém as credenciais enviadas pelo cliente.
     email = dados.get("email")
     senha = dados.get("senha")
 
+    # Garante que e-mail e senha sejam strings antes da validação.
     if not all(isinstance(campo, str) for campo in [email, senha]):
         return jsonify({"erro": "Informe e-mail e senha válidos"}), 400
 

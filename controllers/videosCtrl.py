@@ -1,64 +1,62 @@
+import bleach
 from flask import jsonify, request, session
+from pydantic import BaseModel, Field, ValidationError, field_validator
 from models import videos
 from models import lancamentos
 
+
+class VideoSchema(BaseModel):
+    # Define os campos obrigatórios e os limites dos dados de um vídeo.
+    titulo: str = Field(min_length=3, max_length=200)
+    youtube_id: str = Field(min_length=5, max_length=50)
+    url: str = Field(min_length=10, max_length=255)
+    thumbnail: str | None = Field(default=None, max_length=255)
+    duracao: str = Field(min_length=3, max_length=20)
+    lancamento_id: int = Field(gt=0)
+
+    @field_validator("titulo", "youtube_id", "url", "duracao")
+    @classmethod
+    def sanitizar_texto(cls, value: str) -> str:
+        # Remove espaços e elimina possíveis tags HTML dos campos textuais.
+        return bleach.clean(value.strip())
+
+    @field_validator("thumbnail")
+    @classmethod
+    def sanitizar_thumbnail(cls, value: str | None) -> str | None:
+        # Converte a thumbnail vazia em None e remove conteúdo HTML.
+        if value is None:
+            return None
+        texto = bleach.clean(value.strip())
+        return texto if texto else None
+
 def buscar(busca, pagina): # Chama a função do model e retorna o resultado em json
+    # Consulta os vídeos no model aplicando busca e paginação.
     resultado = videos.buscar(busca, pagina)
 
     return jsonify(resultado)
 
 def criar():
+    # Recupera o JSON enviado sem gerar exceção para conteúdo inválido.
     dados = request.get_json(silent=True) # Evita que o request.json retorne erro caso não seja enviado um json válido
 
     if not isinstance(dados, dict): # Verifica se os dados recebidos são um dicionário
         return jsonify({"erro": "Dados inválidos ou não informados"}), 400
 
-    titulo = dados.get("titulo")
-    youtube_id = dados.get("youtube_id")
-    url = dados.get("url")
-    thumbnail = dados.get("thumbnail")
-    duracao = dados.get("duracao")
-    lancamento_id = dados.get("lancamento_id")
+    try:
+        # Valida e sanitiza todas as propriedades antes da criação.
+        video_validado = VideoSchema(**dados)
+    except ValidationError as erro:
+        return jsonify({"erro": erro.errors()[0]["msg"]}), 400
 
-    campos_texto = [titulo, youtube_id, url, duracao]
+    # Extrai os dados validados para passar ao model.
+    titulo = video_validado.titulo
+    youtube_id = video_validado.youtube_id
+    url = video_validado.url
+    thumbnail = video_validado.thumbnail
+    duracao = video_validado.duracao
+    lancamento_id = video_validado.lancamento_id
 
-    # Verifica se os campos obrigatórios são textos
-    if not all(isinstance(campo, str) for campo in campos_texto):
-        return jsonify({"erro": "Os campos devem ser textos"}), 400
-
-    # A thumbnail é opcional, mas precisa ser texto quando informada
-    if thumbnail is not None and not isinstance(thumbnail, str):
-        return jsonify({"erro": "A thumbnail deve ser um texto"}), 400
-
-    titulo = titulo.strip()
-    youtube_id = youtube_id.strip()
-    url = url.strip()
-    duracao = duracao.strip()
-
-    # Remove espaços da thumbnail, caso tenha sido informada
-    thumbnail = thumbnail.strip() if thumbnail else None
-
-    if not all([titulo, youtube_id, url, duracao]):
-        return jsonify({"erro": "Preencha todos os campos obrigatórios"}), 400
-
-    if len(titulo) < 3 or len(titulo) > 200:
-        return jsonify({"erro": "O título deve ter entre 3 e 200 caracteres"}), 400
-
-    if len(youtube_id) < 5 or len(youtube_id) > 50:
-        return jsonify({"erro": "O YouTube ID deve ter entre 5 e 50 caracteres"}), 400
-
-    if len(url) < 10 or len(url) > 255:
-        return jsonify({"erro": "A URL deve ter entre 10 e 255 caracteres"}), 400
-
-    if thumbnail is not None and len(thumbnail) > 255:
-        return jsonify({"erro": "A thumbnail deve ter no máximo 255 caracteres"}), 400
-
-    if len(duracao) < 3 or len(duracao) > 20:
-        return jsonify({"erro": "A duração deve ter entre 3 e 20 caracteres"}), 400
-
-    if type(lancamento_id) is not int or lancamento_id <= 0:
-        return jsonify({"erro": "ID do lançamento inválido"}), 400
-
+    # Só permite vincular o vídeo a um lançamento existente.
     lancamento = lancamentos.buscar_por_id(lancamento_id)
 
     if lancamento is None:
